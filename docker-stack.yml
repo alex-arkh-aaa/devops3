@@ -1,0 +1,36 @@
+services:
+  nginx:
+    image: nginx-proxy
+    build: ./nginx
+    ports:
+      - "80:80"
+    deploy:
+      replicas: 1
+      restart_policy:
+        condition: any
+    networks:
+      - microservices-network
+
+  service1:
+    image: microservice1
+    build: ./service1
+    deploy:
+      replicas: 2
+      restart_policy:
+        condition: any
+    networks:
+      - microservices-network
+
+  service2:
+    image: microservice2
+    build: ./service2
+    deploy:
+      replicas: 2
+      restart_policy:
+        condition: any
+    networks:
+      - microservices-network
+
+networks:
+  microservices-network:
+    driver: overlay

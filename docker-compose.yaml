@@ -1,0 +1,43 @@
+version: '3.8'
+
+services:
+  nginx:
+    build: ./nginx
+    ports:
+      - "80:80"
+    depends_on:
+      service1:
+        condition: service_healthy
+      service2:
+        condition: service_healthy
+    networks:
+      - microservices-network
+
+  service1:
+    build: ./service1
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/data"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    networks:
+      - microservices-network
+
+  service2:
+    build: ./service2
+    depends_on:
+      service1:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8001/data"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    networks:
+      - microservices-network
+
+networks:
+  microservices-network:
+    driver: bridge
